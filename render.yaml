@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: munim-ai-api
+    runtime: docker
+    plan: 1c-2g
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /health
+    disk:
+      name: munim-ai-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_DATA_DIR
+        value: /var/data
+      - key: CHROME_EXECUTABLE_PATH
+        value: /usr/bin/chromium
+      - key: DASHBOARD_URL
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: AUTH_JWT_SECRET
+        generateValue: true
+      - key: OLLAMA_URL
+        sync: false
+      - key: OLLAMA_MODEL
+        sync: false
+      - key: STT_URL
+        sync: false

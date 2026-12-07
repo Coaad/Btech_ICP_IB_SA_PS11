@@ -12,6 +12,7 @@ import { processJob } from "../orchestrator.js";
 
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const DATA_ROOT = path.resolve(process.env.APP_DATA_DIR || SERVER_ROOT);
 const { Client, LocalAuth } = whatsappWeb;
 const state = {
   status: "DISCONNECTED",
@@ -89,7 +90,7 @@ async function handleInboundMessage(message, ownerId, activeClient) {
         : media.mimetype.includes("mpeg") ? ".mp3"
           : media.mimetype.includes("wav") ? ".wav"
             : ".m4a";
-      const storageDirectory = path.join(SERVER_ROOT, "storage", "audio");
+      const storageDirectory = path.join(DATA_ROOT, "storage", "audio");
       await mkdir(storageDirectory, { recursive: true });
       audioPath = path.join(storageDirectory, `${messageId.replace(/[^a-zA-Z0-9_-]/g, "_")}${extension}`);
       await writeFile(audioPath, audioBuffer, { flag: "w" });
@@ -168,7 +169,7 @@ async function startWhatsappConnection(ownerId, normalizedOwnerId) {
   client = new Client({
     authStrategy: new LocalAuth({
       clientId: "munim-ai",
-      dataPath: path.join(SERVER_ROOT, ".wwebjs_auth"),
+      dataPath: path.join(DATA_ROOT, ".wwebjs_auth"),
     }),
     puppeteer: {
       executablePath,
