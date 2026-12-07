@@ -1,0 +1,5 @@
+fastapi>=0.110,<1
+faster-whisper>=1.0,<2
+av>=14,<19
+python-multipart>=0.0.9
+uvicorn[standard]>=0.29,<1

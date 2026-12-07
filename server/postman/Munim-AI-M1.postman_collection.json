@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "Munim AI M1 Contract",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5050/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "contactId", "value": "" },
+    { "key": "entryId", "value": "" },
+    { "key": "pendingId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Setup owner",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/setup",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Munim Owner\",\n  \"email\": \"owner@munim.local\",\n  \"password\": \"Munim@123\",\n  \"waNumber\": \"919999999999\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"owner@munim.local\",\n  \"password\": \"Munim@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('token', body.data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List contacts",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/contacts?page=1&limit=20&search="
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "const naman = body.data.items.find((contact) => contact.normalizedName === 'naman');",
+              "if (naman) pm.collectionVariables.set('contactId', naman._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/contacts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Vivek\",\n  \"aliases\": [\"Vicky\"],\n  \"phone\": \"919876543210\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List contact entries",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/contacts/{{contactId}}/entries?page=1&limit=20"
+      }
+    },
+    {
+      "name": "Add manual entry",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/contacts/{{contactId}}/entries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"ADD_CREDIT\",\n  \"amountPaise\": 10000,\n  \"note\": \"Manual credit\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('entryId', body.data.entry._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Undo entry",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/entries/{{entryId}}/undo"
+      }
+    },
+    {
+      "name": "List voice notes",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/voice-notes?page=1&limit=20"
+      }
+    },
+    {
+      "name": "List pending actions",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/pending"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "const pending = body.data.items[0];",
+              "if (pending) pm.collectionVariables.set('pendingId', pending._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm pending action",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/pending/{{pendingId}}/confirm",
+        "body": { "mode": "raw", "raw": "{}" }
+      }
+    },
+    {
+      "name": "Cancel pending action",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/pending/{{pendingId}}/cancel"
+      }
+    },
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    }
+  ]
+}

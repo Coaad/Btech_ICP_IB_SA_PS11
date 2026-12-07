@@ -1,0 +1,12 @@
+node_modules/
+.env
+storage/repositories/
+.wwebjs_auth/
+.wwebjs_cache/
+storage/
+.wwebjs_auth/
+.wwebjs_cache/
+dist/
+coverage/
+*.log
+.DS_Store
